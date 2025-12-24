@@ -12,7 +12,7 @@ class WebRTCClient {
         this.localStream = null;
         this.peerConnections = new Map();
         this.remoteStreams = new Map();
-        
+
         // WebRTC configuration with STUN servers
         this.config = {
             iceServers: [
@@ -21,7 +21,7 @@ class WebRTCClient {
                 { urls: 'stun:stun2.l.google.com:19302' }
             ]
         };
-        
+
         this.setupSocketListeners();
     }
 
@@ -59,7 +59,38 @@ class WebRTCClient {
             return true;
         } catch (error) {
             console.error('Error accessing media devices:', error);
-            alert('Unable to access camera/microphone. Please grant permissions.');
+
+            // Provide specific error messages based on the error type
+            let errorMessage = 'Unable to access camera/microphone.\n\n';
+
+            if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError') {
+                errorMessage += '❌ Camera permission denied.\n\n';
+                errorMessage += 'Please:\n';
+                errorMessage += '1. Grant camera/microphone permissions\n';
+                errorMessage += '2. Reload the page\n';
+            } else if (error.name === 'NotFoundError' || error.name === 'DevicesNotFoundError') {
+                errorMessage += '❌ No camera/microphone found.\n\n';
+                errorMessage += 'Please check that your device has a working camera.';
+            } else if (error.name === 'NotReadableError' || error.name === 'TrackStartError') {
+                errorMessage += '❌ Camera is already in use by another app.\n\n';
+                errorMessage += 'Please close other apps using the camera.';
+            } else if (window.location.protocol === 'http:' && window.location.hostname !== 'localhost') {
+                errorMessage += '🔒 HTTPS Required for Camera Access!\n\n';
+                errorMessage += '📱 On Mobile Devices:\n';
+                errorMessage += '1. Use HTTPS instead of HTTP\n';
+                errorMessage += `2. Go to: https://${window.location.hostname}:${window.location.port || 5000}\n`;
+                errorMessage += '3. Accept security certificate warning\n';
+                errorMessage += '4. Allow camera access when prompted\n\n';
+                errorMessage += '💡 Mobile browsers require HTTPS for security.';
+            } else {
+                errorMessage += `Error: ${error.message}\n\n`;
+                errorMessage += 'Please check:\n';
+                errorMessage += '• Camera permissions are granted\n';
+                errorMessage += '• Camera is not in use by another app\n';
+                errorMessage += '• Using HTTPS (not HTTP) on mobile';
+            }
+
+            alert(errorMessage);
             return false;
         }
     }
@@ -137,7 +168,7 @@ class WebRTCClient {
         if (shouldCreateOffer) {
             const offer = await peerConnection.createOffer();
             await peerConnection.setLocalDescription(offer);
-            
+
             this.socket.emit('offer', {
                 roomId: this.roomId,
                 offer: offer,
@@ -155,10 +186,10 @@ class WebRTCClient {
     async handleOffer(offer, fromUser) {
         const peerConnection = await this.createPeerConnection(fromUser, false);
         await peerConnection.setRemoteDescription(new RTCSessionDescription(offer));
-        
+
         const answer = await peerConnection.createAnswer();
         await peerConnection.setLocalDescription(answer);
-        
+
         this.socket.emit('answer', {
             roomId: this.roomId,
             answer: answer,
@@ -199,16 +230,16 @@ class WebRTCClient {
             videoContainer = document.createElement('div');
             videoContainer.id = `video-${peerId}`;
             videoContainer.className = 'video-container';
-            
+
             const video = document.createElement('video');
             video.autoplay = true;
             video.playsInline = true;
             video.srcObject = stream;
-            
+
             const label = document.createElement('div');
             label.className = 'video-label';
             label.textContent = `Participant ${peerId}`;
-            
+
             videoContainer.appendChild(video);
             videoContainer.appendChild(label);
             videoGrid.appendChild(videoContainer);
@@ -246,7 +277,7 @@ class WebRTCClient {
 
         const count = videoGrid.children.length;
         let columns = 1;
-        
+
         if (count <= 1) columns = 1;
         else if (count <= 4) columns = 2;
         else if (count <= 9) columns = 3;
@@ -260,7 +291,7 @@ class WebRTCClient {
      */
     toggleMicrophone() {
         if (!this.localStream) return false;
-        
+
         const audioTrack = this.localStream.getAudioTracks()[0];
         if (audioTrack) {
             audioTrack.enabled = !audioTrack.enabled;
@@ -274,7 +305,7 @@ class WebRTCClient {
      */
     toggleCamera() {
         if (!this.localStream) return false;
-        
+
         const videoTrack = this.localStream.getVideoTracks()[0];
         if (videoTrack) {
             videoTrack.enabled = !videoTrack.enabled;
@@ -336,7 +367,7 @@ class WebRTCClient {
      */
     async stopScreenShare() {
         const videoTrack = this.localStream.getVideoTracks()[0];
-        
+
         // Replace screen track with camera track in all peer connections
         this.peerConnections.forEach((pc) => {
             const sender = pc.getSenders().find(s => s.track && s.track.kind === 'video');

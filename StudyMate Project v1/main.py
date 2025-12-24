@@ -1,6 +1,7 @@
 from flask import Flask, render_template, request, redirect, url_for, session, jsonify
 import sqlite3
 import os
+import socket
 from datetime import datetime
 from werkzeug.utils import secure_filename
 from flask_socketio import SocketIO, emit, join_room, leave_room
@@ -1906,10 +1907,63 @@ def logout():
 
 if __name__ == '__main__':
     init_db()
-    print("\n" + "="*60)
+    
+    # Get network IP address for mobile access
+    def get_local_ip():
+        try:
+            # Create a socket to determine the local network IP
+            s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            # Connect to a public DNS server (doesn't actually send data)
+            s.connect(("8.8.8.8", 80))
+            local_ip = s.getsockname()[0]
+            s.close()
+            return local_ip
+        except Exception:
+            return "Unable to detect"
+    
+    # Generate SSL certificates for HTTPS (required for mobile camera access)
+    def setup_ssl():
+        """Setup SSL certificates for HTTPS"""
+        try:
+            from generate_cert import generate_self_signed_cert
+            cert_file, key_file = generate_self_signed_cert()
+            if cert_file and key_file:
+                return (cert_file, key_file)
+        except Exception as e:
+            print(f"⚠️  Could not generate SSL certificate: {e}")
+        return None
+    
+    network_ip = get_local_ip()
+    port = 5000
+    
+    # Setup SSL for HTTPS (required for camera on mobile)
+    ssl_context = setup_ssl()
+    
+    print("\n" + "="*70)
     print("🚀 StudyMate Server Starting...")
-    print("="*60)
-    print(f"📍 Local:   http://localhost:5000")
-    print(f"📍 Network: http://127.0.0.1:5000")
-    print("="*60 + "\n")
-    socketio.run(app, host='0.0.0.0', port=5000, debug=True)
+    print("="*70)
+    
+    if ssl_context:
+        print(f"📍 Local (HTTP):       http://localhost:{port}")
+        print(f"🔒 Local (HTTPS):      https://localhost:{port}")
+        print(f"📱 Mobile (HTTPS):     https://{network_ip}:{port}")
+        print("="*70)
+        print("💡 For CAMERA ACCESS on mobile:")
+        print(f"   1. Connect phone to same WiFi")
+        print(f"   2. Go to: https://{network_ip}:{port}")
+        print(f"   3. Click 'Advanced' → 'Proceed anyway' (accept certificate)")
+        print(f"   4. Camera should now work! 📸")
+    else:
+        print(f"📍 Local (HTTP):       http://localhost:{port}")
+        print(f"📱 Mobile (HTTP):      http://{network_ip}:{port}")
+        print("="*70)
+        print("⚠️  HTTPS not available - camera won't work on mobile")
+        print("   Install pyOpenSSL: pip install pyOpenSSL")
+    
+    print("="*70 + "\n")
+    
+    # Run with SSL if available
+    if ssl_context:
+        socketio.run(app, host='0.0.0.0', port=port, debug=True, ssl_context=ssl_context)
+    else:
+        socketio.run(app, host='0.0.0.0', port=port, debug=True)
