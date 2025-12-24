@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendar - StudyMate</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h2 {
+            font-size: 1.8em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .nav-link {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .logout-btn {
+            background: white;
+            color: #667eea;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .calendar-header {
+            background: white;
+            padding: 30px;
+            border-radius: 20px 20px 0 0;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .calendar-header h3 {
+            color: #667eea;
+            font-size: 2em;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.95em;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn.active,
+        .filter-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .create-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .create-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .calendar-body {
+            background: white;
+            padding: 30px;
+            border-radius: 0 0 20px 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .section-title {
+            color: #333;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            margin-top: 30px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #f0f0f0;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title:first-child {
+            margin-top: 0;
+        }
+
+        .events-grid {
+            display: grid;
+            gap: 15px;
+        }
+
+        .event-card {
+            padding: 25px;
+            border-radius: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+            border-left: 5px solid;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .event-card:hover {
+            transform: translateX(8px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .event-card.topic {
+            background: linear-gradient(135deg, #f0f7ff 0%, #e8f0fe 100%);
+            border-left-color: #667eea;
+        }
+
+        .event-card.event {
+            background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+            border-left-color: #ff9800;
+        }
+
+        .event-card.past {
+            opacity: 0.7;
+            background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%) !important;
+            border-left-color: #999 !important;
+        }
+
+        .event-info {
+            flex: 1;
+        }
+
+        .event-title {
+            color: #333;
+            font-size: 1.2em;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .event-meta {
+            color: #666;
+            font-size: 0.95em;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .event-date {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .event-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .event-badge {
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            color: white;
+        }
+
+        .event-badge.topic {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .event-badge.event {
+            background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+        }
+
+        .event-badge.completed {
+            background: #4caf50;
+        }
+
+        .delete-btn {
+            background: #f5576c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 0.9em;
+        }
+
+        .delete-btn:hover {
+            background: #e94560;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(229, 69, 96, 0.4);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            color: #666;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 550px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-content h3 {
+            margin-bottom: 30px;
+            color: #667eea;
+            font-size: 1.8em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            background: #fafafa;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        .submit-btn {
+            flex: 1;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.05em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .cancel-btn {
+            flex: 1;
+            background: #e0e0e0;
+            color: #333;
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 1.05em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .cancel-btn:hover {
+            background: #d0d0d0;
+            transform: translateY(-2px);
+        }
+
+        .update-indicator {
+            background: #4caf50;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            display: none;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .update-indicator.show {
+            display: flex;
+        }
+
+        @media (max-width: 768px) {
+            .calendar-header {
+                flex-direction: column;
+                gap: 20px;
+                align-items: flex-start;
+            }
+
+            .header-actions {
+                width: 100%;
+                flex-direction: column;
+            }
+
+            .filter-buttons {
+                width: 100%;
+            }
+
+            .filter-btn {
+                flex: 1;
+            }
+
+            .event-card {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .event-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h2><i data-lucide="calendar"
+                style="width: 28px; height: 28px; display: inline-block; vertical-align: middle; margin-right: 8px;"></i>Calendar
+        </h2>
+        <div class="user-info">
+            <a href="{{ url_for('home') }}" class="nav-link"><i data-lucide="home"
+                    style="width: 18px; height: 18px; display: inline-block; vertical-align: middle; margin-right: 6px;"></i>Home</a>
+            <a href="{{ url_for('profile_page') }}" class="nav-link"><i data-lucide="user"
+                    style="width: 18px; height: 18px; display: inline-block; vertical-align: middle; margin-right: 6px;"></i>Profile</a>
+            <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="calendar-header">
+            <div>
+                <h3><i data-lucide="calendar-days"
+                        style="width: 26px; height: 26px; display: inline-block; vertical-align: middle; margin-right: 8px;"></i>My
+                    Schedule</h3>
+            </div>
+            <div class="header-actions">
+                <div class="filter-buttons">
+                    <button class="filter-btn active" onclick="filterEvents('all')">All Events</button>
+                    <button class="filter-btn" onclick="filterEvents('upcoming')">Upcoming</button>
+                    <button class="filter-btn" onclick="filterEvents('past')">Past</button>
+                </div>
+                <button class="create-btn" onclick="openEventModal()">
+                    <i data-lucide="plus" style="width: 18px; height: 18px;"></i>
+                    Create Event
+                </button>
+                <div class="update-indicator" id="updateIndicator">
+                    <i data-lucide="check-circle" style="width: 16px; height: 16px;"></i>
+                    Updated
+                </div>
+            </div>
+        </div>
+
+        <div class="calendar-body">
+            <!-- Upcoming Events Section -->
+            <h4 class="section-title" data-section="upcoming">
+                <i data-lucide="clock" style="width: 24px; height: 24px;"></i>
+                Upcoming Events
+            </h4>
+            <div class="events-grid" id="upcomingContainer" data-section="upcoming">
+                {% if upcoming_events %}
+                {% for event in upcoming_events %}
+                <div class="event-card {% if event.type == 'topic' %}topic{% else %}event{% endif %}"
+                    data-type="{{ event.type }}" data-status="upcoming">
+                    <div class="event-info">
+                        <div class="event-title">{{ event.title }}</div>
+                        <div class="event-meta">
+                            <span class="event-date"><i data-lucide="calendar"
+                                    style="width: 16px; height: 16px; display: inline-block; vertical-align: middle; margin-right: 4px;"></i>{{
+                                event.formatted_date }}</span>
+                            {% if event.session_start and event.session_end %}
+                            <span><i data-lucide="clock"
+                                    style="width: 16px; height: 16px; display: inline-block; vertical-align: middle; margin-right: 4px;"></i>{{
+                                event.session_start }} - {{ event.session_end }}</span>
+                            {% endif %}
+                            {% if event.creator %}
+                            <span><i data-lucide="user"
+                                    style="width: 16px; height: 16px; display: inline-block; vertical-align: middle; margin-right: 4px;"></i>{{
+                                event.creator }}</span>
+                            {% endif %}
+                            {% if event.participant_count > 0 %}
+                            <span><i data-lucide="users"
+                                    style="width: 16px; height: 16px; display: inline-block; vertical-align: middle; margin-right: 4px;"></i>{{
+                                event.participant_count }} participants</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="event-actions">
+                        <span class="event-badge {% if event.type == 'topic' %}topic{% else %}event{% endif %}">
+                            {% if event.type == 'topic' %}Topic Session{% else %}Custom Event{% endif %}
+                        </span>
+                        {% if event.type == 'event' %}
+                        <button class="delete-btn" onclick="deleteEvent({{ event.id }})"><i data-lucide="trash-2"
+                                style="width: 16px; height: 16px; display: inline-block; vertical-align: middle; margin-right: 4px;"></i>Delete</button>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="empty-state">
+                    <div class="empty-state-icon"><i data-lucide="calendar-x" style="width: 64px; height: 64px;"></i>
+                    </div>
+                    <h3>No upcoming events</h3>
+                    <p>Create your first event to get started!</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Past Events Section -->
+            <h4 class="section-title" data-section="past">
+                <i data-lucide="check-circle" style="width: 24px; height: 24px;"></i>
+                Past Events
+            </h4>
+            <div class="events-grid" id="pastContainer" data-section="past">
+                {% if past_events %}
+                {% for event in past_events %}
+                <div class="event-card past {% if event.type == 'topic' %}topic{% else %}event{% endif %}"
+                    data-type="{{ event.type }}" data-status="past">
+                    <div class="event-info">
+                        <div class="event-title">{{ event.title }}</div>
+                        <div class="event-meta">
+                            <span class="event-date"><i data-lucide="calendar"
+                                    style="width: 16px; height: 16px; display: inline-block; vertical-align: middle; margin-right: 4px;"></i>{{
+                                event.formatted_date }}</span>
+                            {% if event.session_start and event.session_end %}
+                            <span><i data-lucide="clock"
+                                    style="width: 16px; height: 16px; display: inline-block; vertical-align: middle; margin-right: 4px;"></i>{{
+                                event.session_start }} - {{ event.session_end }}</span>
+                            {% endif %}
+                            {% if event.creator %}
+                            <span><i data-lucide="user"
+                                    style="width: 16px; height: 16px; display: inline-block; vertical-align: middle; margin-right: 4px;"></i>{{
+                                event.creator }}</span>
+                            {% endif %}
+                            {% if event.participant_count > 0 %}
+                            <span><i data-lucide="users"
+                                    style="width: 16px; height: 16px; display: inline-block; vertical-align: middle; margin-right: 4px;"></i>{{
+                                event.participant_count }} participants</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="event-actions">
+                        <span class="event-badge completed">Completed</span>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="empty-state">
+                    <div class="empty-state-icon"><i data-lucide="inbox" style="width: 64px; height: 64px;"></i></div>
+                    <h3>No past events</h3>
+                    <p>Your completed events will appear here.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Event Modal -->
+    <div id="eventModal" class="modal">
+        <div class="modal-content">
+            <h3><i data-lucide="plus-circle"
+                    style="width: 26px; height: 26px; display: inline-block; vertical-align: middle; margin-right: 8px;"></i>Create
+                New Event</h3>
+            <form id="eventForm" onsubmit="return createEvent(event)">
+                <div class="form-group">
+                    <label>Event Title:</label>
+                    <input type="text" name="title" id="event_title" required
+                        placeholder="e.g., Study Session, Group Discussion">
+                </div>
+                <div class="form-group">
+                    <label>Description (Optional):</label>
+                    <textarea name="description" id="event_description"
+                        placeholder="Add event details here..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Date & Time:</label>
+                    <input type="datetime-local" name="event_date" id="event_date" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="submit-btn"><i data-lucide="save"
+                            style="width: 18px; height: 18px; display: inline-block; vertical-align: middle; margin-right: 6px;"></i>Create
+                        Event</button>
+                    <button type="button" onclick="closeEventModal()" class="cancel-btn">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentFilter = 'all';
+        let updateInterval;
+
+        function filterEvents(type) {
+            currentFilter = type;
+            const cards = document.querySelectorAll('.event-card');
+            const buttons = document.querySelectorAll('.filter-btn');
+            const sections = document.querySelectorAll('.section-title, .events-grid');
+
+            // Update button states
+            buttons.forEach(btn => btn.classList.remove('active'));
+            buttons.forEach(btn => {
+                const btnText = btn.textContent.toLowerCase();
+                if ((type === 'all' && btnText.includes('all')) ||
+                    (type === 'upcoming' && btnText.includes('upcoming')) ||
+                    (type === 'past' && btnText.includes('past'))) {
+                    btn.classList.add('active');
+                }
+            });
+
+            // Show/hide sections and cards
+            if (type === 'all') {
+                sections.forEach(section => section.style.display = '');
+                cards.forEach(card => card.style.display = 'flex');
+            } else {
+                sections.forEach(section => {
+                    section.style.display = section.dataset.section === type ? '' : 'none';
+                });
+                cards.forEach(card => {
+                    if (card.dataset.status === type) {
+                        card.style.display = 'flex';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            }
+        }
+
+        function openEventModal() {
+            document.getElementById('eventModal').style.display = 'flex';
+            const now = new Date();
+            document.getElementById('event_date').value = now.toISOString().slice(0, 16);
+        }
+
+        function closeEventModal() {
+            document.getElementById('eventModal').style.display = 'none';
+            document.getElementById('eventForm').reset();
+        }
+
+        function createEvent(e) {
+            e.preventDefault();
+            const formData = new FormData(document.getElementById('eventForm'));
+
+            fetch('/create_event', {
+                method: 'POST',
+                body: formData
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('✅ Event created successfully!');
+                        closeEventModal();
+                        window.location.reload();
+                    } else {
+                        alert('❌ ' + (data.error || 'Failed to create event'));
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('❌ Failed to create event');
+                });
+
+            return false;
+        }
+
+        function deleteEvent(eventId) {
+            if (!confirm('Are you sure you want to delete this event?')) return;
+
+            fetch(`/delete_event/${eventId}`, {
+                method: 'POST'
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('✅ Event deleted successfully');
+                        window.location.reload();
+                    } else {
+                        alert('❌ ' + (data.error || 'Failed to delete event'));
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('❌ Failed to delete event');
+                });
+        }
+
+        // Real-time updates
+        function updateCalendarEvents() {
+            fetch('/api/calendar_events')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.upcoming || data.past) {
+                        updateEventContainers(data.upcoming, data.past);
+                        showUpdateIndicator();
+                    }
+                })
+                .catch(error => console.error('Error fetching calendar updates:', error));
+        }
+
+        function updateEventContainers(upcomingEvents, pastEvents) {
+            // This would require more complex logic to update without full reload
+            // For simplicity, we'll just show the indicator
+            // In a production app, you'd diff and update the DOM
+        }
+
+        function showUpdateIndicator() {
+            const indicator = document.getElementById('updateIndicator');
+            indicator.classList.add('show');
+            setTimeout(() => {
+                indicator.classList.remove('show');
+            }, 2000);
+        }
+
+        // Start polling for updates every 30 seconds
+        updateInterval = setInterval(updateCalendarEvents, 30000);
+
+        // Close modal when clicking outside
+        window.addEventListener('click', function (event) {
+            const modal = document.getElementById('eventModal');
+            if (event.target === modal) {
+                closeEventModal();
+            }
+        });
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', function () {
+            clearInterval(updateInterval);
+        });
+    </script>
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>

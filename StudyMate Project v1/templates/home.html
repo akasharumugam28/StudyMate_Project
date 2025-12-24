@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyMate - Home</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h2 {
+            font-size: 1.8em;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+
+        .logout-btn {
+            background: white;
+            color: #667eea;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            background: white;
+            padding: 10px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            background: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .tab:hover:not(.active) {
+            background: #f0f0f0;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .topic-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            border-left: 4px solid #667eea;
+        }
+
+        .topic-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 25px rgba(102, 126, 234, 0.2);
+            border-left-color: #764ba2;
+        }
+
+        .topic-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .topic-title {
+            font-size: 1.5em;
+            color: #333;
+            font-weight: 700;
+        }
+
+        .topic-author {
+            color: #667eea;
+            font-size: 0.95em;
+            margin-top: 8px;
+            font-weight: 600;
+        }
+
+        .topic-description {
+            color: #666;
+            margin: 15px 0;
+            line-height: 1.6;
+        }
+
+        .topic-duration {
+            display: inline-block;
+            background: #f0f7ff;
+            color: #667eea;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 600;
+        }
+
+        .category-badge {
+            display: inline-block;
+            background: #ffe0b2;
+            color: #e65100;
+            padding: 4px 10px;
+            border-radius: 14px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .rating-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .stars .star {
+            font-size: 22px;
+            color: #ffd54f;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .stars .star.active {
+            color: #ffb300;
+        }
+
+        .rate-btn {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            color: #6a1b9a;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 18px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .willing-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .willing-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .willing-count {
+            margin-top: 10px;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .delete-btn {
+            background: #f5576c;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .delete-btn:hover {
+            background: #e94560;
+            transform: translateY(-2px);
+        }
+
+        .post-form {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+
+        .meta-info {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #888;
+            align-items: center;
+        }
+
+        .schedule-btn {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .schedule-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(17, 153, 142, 0.4);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .session-status {
+            margin-top: 10px;
+            padding: 10px 18px;
+            border-radius: 25px;
+            display: inline-block;
+            font-weight: 600;
+            font-size: 0.95em;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .scheduled {
+            background: linear-gradient(135deg, #a8e6cf 0%, #dcedc8 100%);
+            color: #1b5e20;
+            border: 2px solid #81c784;
+        }
+
+        .not-scheduled {
+            background: linear-gradient(135deg, #ffecb3 0%, #fff9c4 100%);
+            color: #e65100;
+            border: 2px solid #ffb74d;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h2>📚 StudyMate</h2>
+        <div class="user-info">
+            <span class="user-badge">{{ user.profession|capitalize }} - {{ user.name }}</span>
+            <a href="{{ url_for('calendar_page') }}"
+                style="background: rgba(255, 255, 255, 0.2); color: white; padding: 10px 20px; border-radius: 20px; text-decoration: none; font-weight: 600; margin-right: 10px;">📅
+                Calendar</a>
+            <a href="{{ url_for('profile_page') }}"
+                style="background: rgba(255, 255, 255, 0.2); color: white; padding: 10px 20px; border-radius: 20px; text-decoration: none; font-weight: 600; margin-right: 10px;">👤
+                Profile</a>
+            <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('available')">Available Topics</button>
+            <button class="tab" onclick="switchTab('post')">Post My Topic</button>
+            <button class="tab" onclick="switchTab('myposts')">My Posts</button>
+            <button class="tab" onclick="switchTab('completed')">Completed Topics</button>
+            <button class="tab" onclick="switchTab('joined')">Joined Classes</button>
+        </div>
+
+        <!-- Tab 1: Available Topics -->
+        <div id="available" class="tab-content active">
+            <!-- Search Bar -->
+            <div
+                style="background: white; padding: 20px; border-radius: 15px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);">
+                <div style="position: relative;">
+                    <input type="text" id="topicSearchInput"
+                        placeholder="🔍 Search topics by title, description, author, or category..."
+                        style="width: 100%; padding: 16px 16px 16px 45px; border: 2px solid #e0e0e0; border-radius: 12px; font-size: 1em; transition: all 0.3s ease; background: #fafafa;"
+                        oninput="searchTopics()"
+                        onfocus="this.style.borderColor='#667eea'; this.style.background='white';"
+                        onblur="this.style.borderColor='#e0e0e0'; this.style.background='#fafafa';">
+                    <span
+                        style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); font-size: 1.2em; color: #999;">🔍</span>
+                </div>
+                <div id="searchResults" style="margin-top: 10px; font-size: 0.9em; color: #667eea; font-weight: 600;">
+                </div>
+            </div>
+
+            {% if topics %}
+            {% for topic in topics %}
+            <div class="topic-card" data-searchable data-title="{{ topic[1]|lower }}"
+                data-description="{{ topic[2]|lower }}" data-author="{{ topic[8]|lower }}"
+                data-category="{% if topic[10] %}{{ topic[10]|lower }}{% endif %}">
+                <div class="topic-header">
+                    <div>
+                        <div class="topic-title">{{ topic[1] }}</div>
+                        <div class="topic-author">📝 {{ topic[8] }}</div>
+                        <div style="color: #999; font-size: 0.85em; margin-top: 4px;">🕒 {{ topic[5] }}</div>
+                    </div>
+                    <div>
+                        <span class="topic-duration">⏱️ {{ topic[3] }}</span>
+                        {% if topic[10] %}
+                        <span class="category-badge">#{{ topic[10] }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="topic-description">{{ topic[2] }}</div>
+                <div class="rating-box">
+                    <span id="avg-{{ topic[0] }}">⭐ {{ '%.1f' % topic[11] }} ({{ topic[12] }})</span>
+                    {% if topic[4] != user.id %}
+                    {% if topic[13] %}
+                    {# Feedback can be submitted (scheduled date has passed or no scheduled date) #}
+                    <div class="stars" data-topic-id="{{ topic[0] }}" aria-label="Rate">
+                        {% for i in [1,2,3,4,5] %}
+                        <span class="star" data-value="{{ i }}" onclick="starRate(this)">☆</span>
+                        {% endfor %}
+                    </div>
+                    <input type="text" id="feedback-{{ topic[0] }}" placeholder="Leave feedback (optional)"
+                        style="flex:1; min-width:220px; padding:8px 10px; border:1px solid #ddd; border-radius:8px;">
+                    <button class="rate-btn" data-topic-id="{{ topic[0] }}"
+                        onclick="submitStarRating(this)">Submit</button>
+                    {% elif topic[6] %}
+                    {# Scheduled date hasn't passed yet #}
+                    <div
+                        style="color: #999; font-size: 0.9em; font-style: italic; padding: 8px; background: #f5f5f5; border-radius: 8px;">
+                        📅 Feedback can be submitted after the scheduled session: {{ topic[6] }}
+                    </div>
+                    {% else %}
+                    {# No scheduled date yet #}
+                    <div class="stars" data-topic-id="{{ topic[0] }}" aria-label="Rate">
+                        {% for i in [1,2,3,4,5] %}
+                        <span class="star" data-value="{{ i }}" onclick="starRate(this)">☆</span>
+                        {% endfor %}
+                    </div>
+                    <input type="text" id="feedback-{{ topic[0] }}" placeholder="Leave feedback (optional)"
+                        style="flex:1; min-width:220px; padding:8px 10px; border:1px solid #ddd; border-radius:8px;">
+                    <button class="rate-btn" data-topic-id="{{ topic[0] }}"
+                        onclick="submitStarRating(this)">Submit</button>
+                    {% endif %}
+                    {% endif %}
+                </div>
+                <div class="meta-info">
+                    {% if topic[4] != user.id %}
+                    <button class="willing-btn" data-topic-id="{{ topic[0] }}" data-count="{{ topic[9]|default(0) }}"
+                        onclick="toggleWilling(this)">
+                        {% if topic[0] in my_willingness %}Willing ✓{% else %}Willing to Join{% endif %}
+                    </button>
+                    {% endif %}
+                    <span class="willing-count" id="count-{{ topic[0] }}">{{ topic[9] }} interested</span>
+                </div>
+                <div style="margin-top: 10px;">
+                    {% if topic[6] %}
+                    <div class="session-status scheduled">
+                        📅 Session: {{ topic[6] }}
+                        {% if topic[13] and topic[14] %}
+                        <br><span style="font-size: 0.9em;">⏰ {{ topic[13] }} - {{ topic[14] }}</span>
+                        {% endif %}
+                    </div>
+                    <button class="willing-btn" onclick="joinSession({{ topic[0] }})"
+                        style="margin-top: 10px; background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);">
+                        🎥 Join Session
+                    </button>
+                    {% else %}
+                    <div class="session-status not-scheduled">
+                        ⏳ Session not yet scheduled
+                    </div>
+                    {% endif %}
+                </div>
+                {% if topic_ratings and topic_ratings.get(topic[0]) %}
+                <div
+                    style="margin-top: 15px; padding: 18px; background: #fff; border-radius: 12px; border: 1px solid #eee;">
+                    <strong style="color: #333; font-size: 1.05em;">📝 Ratings & Feedback</strong>
+                    <div style="margin-top: 10px; display: grid; gap: 10px;">
+                        {% for rf in topic_ratings.get(topic[0], []) %}
+                        <div
+                            style="padding: 10px 12px; background: #fafafa; border-radius: 10px; border: 1px solid #eee;">
+                            <div style="display:flex; justify-content: space-between; align-items:center;">
+                                <span style="font-weight:700; color:#444;">{{ rf.name }}</span>
+                                <span style="color:#ffb300; font-weight:700;">⭐ {{ '%.1f' % rf.rating }}</span>
+                            </div>
+                            {% if rf.feedback %}
+                            <div style="margin-top:6px; color:#666;">{{ rf.feedback }}</div>
+                            {% endif %}
+                            <div style="margin-top:6px; color:#999; font-size:0.85em;">{{ rf.when }}</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+            <div id="noSearchResults" style="display: none;">
+                <div class="empty-state">
+                    <h3>🔍 No topics found</h3>
+                    <p>Try adjusting your search terms</p>
+                </div>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <h3>📝 No topics available yet</h3>
+                <p>Be the first to post a topic!</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Tab 2: Post Topic -->
+        <div id="post" class="tab-content">
+            <div class="post-form">
+                <h3 style="margin-bottom: 20px; color: #667eea;">Post a New Topic</h3>
+                <form method="POST" action="{{ url_for('post_topic') }}">
+                    <div class="form-group">
+                        <label>Title:</label>
+                        <input type="text" name="title" required placeholder="Enter topic title">
+                    </div>
+                    <div class="form-group">
+                        <label>Description:</label>
+                        <textarea name="description" required placeholder="Describe your topic"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Duration:</label>
+                        <input type="text" name="duration" required placeholder="e.g., 2 hours, 1 week, etc.">
+                    </div>
+
+                    <button type="submit" class="submit-btn">Post Topic</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Tab 3: My Posts -->
+        <div id="myposts" class="tab-content">
+            {% if my_topics %}
+            {% for topic in my_topics %}
+            <div class="topic-card">
+                <div class="topic-header">
+                    <div>
+                        <div class="topic-title">{{ topic[1] }}</div>
+                    </div>
+                    <div class="topic-duration">⏱️ {{ topic[3] }}</div>
+                </div>
+                <div class="topic-description">{{ topic[2] }}</div>
+                <div style="margin-top: 15px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                    <span class="willing-count" style="color: #667eea; font-weight: 600;">{{ topic[8] }} people
+                        interested</span>
+                    <button class="schedule-btn" data-topic-id="{{ topic[0] }}"
+                        data-current-datetime="{{ topic[6] or '' }}" onclick="openScheduleModal(this)">
+                        📅 Schedule Session
+                    </button>
+                    <a href="{{ url_for('delete_topic', topic_id=topic[0]) }}" class="delete-btn"
+                        onclick="return confirm('Are you sure you want to delete this topic?')">
+                        Delete
+                    </a>
+                </div>
+                {% if topic[6] %}
+                <div style="margin-top: 10px;">
+                    <div class="session-status scheduled">
+                        📅 Scheduled: {{ topic[6] }}
+                        {% if topic[11] and topic[12] %}
+                        <br><span style="font-size: 0.9em;">⏰ {{ topic[11] }} - {{ topic[12] }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+                {% if willing_users.get(topic[0]) %}
+                <div
+                    style="margin-top: 15px; padding: 18px; background: linear-gradient(135deg, #f0f7ff 0%, #e8f0fe 100%); border-radius: 12px; border: 2px solid #667eea;">
+                    <strong style="color: #667eea; font-size: 1.1em;">👥 Members Joined:</strong>
+                    <div style="margin-top: 12px; display: flex; flex-wrap: wrap; gap: 10px;">
+                        {% for member in willing_users.get(topic[0], []) %}
+                        <span
+                            style="background: white; padding: 8px 16px; border-radius: 20px; color: #667eea; font-weight: 600; box-shadow: 0 2px 6px rgba(102, 126, 234, 0.2);"
+                            title="{{ member.email }}">{{ member.name }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% else %}
+                <div
+                    style="margin-top: 15px; padding: 18px; background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%); border-radius: 12px; color: #e65100; border: 2px solid #ffb74d;">
+                    ⏳ No members joined yet
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="empty-state">
+                <h3>📝 No posts yet</h3>
+                <p>Create your first post in the "Post My Topic" tab!</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Tab 4: Completed Topics -->
+        <div id="completed" class="tab-content">
+            {% if completed_topics %}
+            {% for topic in completed_topics %}
+            <div class="topic-card">
+                <div class="topic-header">
+                    <div>
+                        <div class="topic-title">{{ topic[1] }}</div>
+                        <div class="topic-author">📝 {{ topic[8] }}</div>
+                        <div style="color: #999; font-size: 0.85em; margin-top: 4px;">🕒 {{ topic[5] }}</div>
+                    </div>
+                    <div>
+                        <span class="topic-duration">⏱️ {{ topic[3] }}</span>
+                    </div>
+                </div>
+                <div class="topic-description">{{ topic[2] }}</div>
+                {% if topic[9] > 0 %}
+                <div
+                    style="margin-top: 15px; padding: 15px; background: #f0f7ff; border-radius: 10px; border-left: 4px solid #667eea;">
+                    <strong style="color: #667eea;">Your Rating:</strong> ⭐ {{ '%.1f' % topic[9] }}
+                    {% if topic[10] %}
+                    <div style="margin-top: 8px; color: #666;"><strong>Feedback:</strong> {{ topic[10] }}</div>
+                    {% endif %}
+                    <div style="margin-top: 6px; color: #999; font-size: 0.9em;">Rated on: {{ topic[11] }}</div>
+                </div>
+                {% else %}
+                <div
+                    style="margin-top: 15px; padding: 15px; background: #fff3e0; border-radius: 10px; border-left: 4px solid #ff9800;">
+                    <strong style="color: #ff9800;">⭐ Session Completed - Not Rated Yet</strong>
+                    <div style="margin-top: 8px; color: #666;">This session has ended. You can rate it in the "Available
+                        Topics" tab.</div>
+                </div>
+                {% endif %}
+                <div style="margin-top: 10px;">
+                    <span style="color: #888;">Overall Rating: ⭐ {{ '%.1f' % topic[12] }} ({{ topic[13] }}
+                        ratings)</span>
+                </div>
+                {% if topic[6] %}
+                <div style="margin-top: 10px;">
+                    <div class="session-status scheduled">
+                        📅 Session was on: {{ topic[6] }}
+                        {% if topic[14] and topic[15] %}
+                        <br><span style="font-size: 0.9em;">⏰ {{ topic[14] }} - {{ topic[15] }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="empty-state">
+                <h3>📝 No completed topics yet</h3>
+                <p>Rate topics you've attended to see them here!</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Tab 5: Joined Classes -->
+        <div id="joined" class="tab-content">
+            {% if joined_classes %}
+            {% for class in joined_classes %}
+            <div class="topic-card">
+                <div class="topic-header">
+                    <div>
+                        <div class="topic-title">{{ class[1] }}</div>
+                        <div class="topic-author">👨‍🏫 Instructor: {{ class[8] }}</div>
+                        <div style="color: #999; font-size: 0.85em; margin-top: 4px;">Posted: {{ class[5] }}</div>
+                    </div>
+                    <div>
+                        <span class="topic-duration">⏱️ {{ class[3] }}</span>
+                        {% if class[10] %}
+                        <span class="category-badge">#{{ class[10] }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="topic-description">{{ class[2] }}</div>
+                <div class="meta-info">
+                    <span>👥 {{ class[9] }} participants</span>
+                    <span>⭐ {{ '%.1f' % class[11] }} rating</span>
+                    <button class="delete-btn" onclick="leaveClass({{ class[0] }})">Leave Class</button>
+                </div>
+                {% if class[6] %}
+                <div style="margin-top: 10px;">
+                    <div class="session-status scheduled">
+                        📅 Session scheduled: {{ class[6] }}
+                        {% if class[13] and class[14] %}
+                        <br><span style="font-size: 0.9em;">⏰ {{ class[13] }} - {{ class[14] }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% else %}
+                <div style="margin-top: 10px;">
+                    <div class="session-status not-scheduled">
+                        ⏳ Session not yet scheduled
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="empty-state">
+                <h3>📚 No joined classes yet</h3>
+                <p>Click "Willing to Join" on topics to see them here!</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Tab 6: Calendar -->
+        <div id="calendar" class="tab-content">
+            <div
+                style="background: white; padding: 30px; border-radius: 15px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h3 style="color: #667eea;">📅 My Calendar</h3>
+                    <button class="willing-btn" onclick="openEventModal()">➕ Create Event</button>
+                </div>
+                <div id="calendarView"></div>
+                <div id="eventsList" style="margin-top: 30px;">
+                    <h4 style="color: #333; margin-bottom: 15px;">Upcoming Events:</h4>
+                    {% if calendar_events %}
+                    {% for event in calendar_events %}
+                    <div
+                        style="background: {% if event.type == 'topic' %}#f0f7ff{% else %}#fff3e0{% endif %}; padding: 15px; border-radius: 10px; margin-bottom: 10px; border-left: 4px solid {% if event.type == 'topic' %}#667eea{% else %}#ff9800{% endif %};">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <strong style="color: #333;">{{ event.title }}</strong>
+                                <div style="color: #666; font-size: 0.9em; margin-top: 4px;">
+                                    📅 {{ event.date }}
+                                    {% if event.creator %}
+                                    <span style="margin-left: 10px;">👨‍🏫 {{ event.creator }}</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div>
+                                <span
+                                    style="background: {% if event.type == 'topic' %}#667eea{% else %}#ff9800{% endif %}; color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.85em;">
+                                    {% if event.type == 'topic' %}Topic Session{% else %}Custom Event{% endif %}
+                                </span>
+                                {% if event.type == 'event' %}
+                                <button class="delete-btn" style="margin-left: 10px;"
+                                    onclick="deleteEvent({{ event.id }})">Delete</button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <div style="text-align: center; padding: 40px; color: #999;">
+                        <p>No upcoming events</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 7: Profile -->
+        <div id="profile" class="tab-content">
+            <div
+                style="background: white; padding: 30px; border-radius: 15px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);">
+                <h3 style="color: #667eea; margin-bottom: 25px;">👤 My Profile</h3>
+
+                <!-- User Information -->
+                <div
+                    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px;">
+                    <div
+                        style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 20px; border-radius: 12px; color: white;">
+                        <div style="font-size: 2em; margin-bottom: 5px;">📚</div>
+                        <div style="font-size: 1.5em; font-weight: 700;">{{ profile_stats.topics_created }}</div>
+                        <div style="font-size: 0.9em; opacity: 0.9;">Topics Created</div>
+                    </div>
+                    <div
+                        style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); padding: 20px; border-radius: 12px; color: white;">
+                        <div style="font-size: 2em; margin-bottom: 5px;">✅</div>
+                        <div style="font-size: 1.5em; font-weight: 700;">{{ profile_stats.topics_joined }}</div>
+                        <div style="font-size: 0.9em; opacity: 0.9;">Classes Joined</div>
+                    </div>
+                    <div
+                        style="background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%); padding: 20px; border-radius: 12px; color: white;">
+                        <div style="font-size: 2em; margin-bottom: 5px;">⭐</div>
+                        <div style="font-size: 1.5em; font-weight: 700;">{{ profile_stats.ratings_given }}</div>
+                        <div style="font-size: 0.9em; opacity: 0.9;">Ratings Given</div>
+                    </div>
+                </div>
+
+                <!-- Edit Profile Form -->
+                <div style="margin-top: 30px;">
+                    <h4 style="color: #333; margin-bottom: 20px;">Edit Profile</h4>
+                    <form method="POST" action="{{ url_for('update_profile') }}">
+                        <div class="form-group">
+                            <label>Name:</label>
+                            <input type="text" name="name" value="{{ user.name }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Profession:</label>
+                            <input type="text" name="profession" value="{{ user.profession }}" required>
+                        </div>
+                        <div style="margin-top: 30px; padding-top: 30px; border-top: 2px solid #f0f0f0;">
+                            <h4 style="color: #333; margin-bottom: 20px;">Change Password</h4>
+                            <div class="form-group">
+                                <label>Current Password:</label>
+                                <input type="password" name="old_password" placeholder="Enter current password">
+                            </div>
+                            <div class="form-group">
+                                <label>New Password:</label>
+                                <input type="password" name="new_password" placeholder="Enter new password">
+                            </div>
+                            <div class="form-group">
+                                <label>Confirm New Password:</label>
+                                <input type="password" name="confirm_password" placeholder="Confirm new password">
+                            </div>
+                        </div>
+                        <button type="submit" class="submit-btn">💾 Save Changes</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Creating Event -->
+    <div id="eventModal" class="modal">
+        <div class="modal-content">
+            <h3 style="margin-bottom: 20px; color: #667eea;">➕ Create Event</h3>
+            <form id="eventForm" onsubmit="return createEvent(event)">
+                <div class="form-group">
+                    <label>Event Title:</label>
+                    <input type="text" name="title" id="event_title" required placeholder="e.g., Study Session">
+                </div>
+                <div class="form-group">
+                    <label>Description (optional):</label>
+                    <textarea name="description" id="event_description" placeholder="Event details"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Date & Time:</label>
+                    <input type="datetime-local" name="event_date" id="event_date" required>
+                </div>
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <button type="submit" class="submit-btn">💾 Create Event</button>
+                    <button type="button" onclick="closeEventModal()"
+                        style="flex: 1; background: #e0e0e0; color: #333; border: none; padding: 16px; border-radius: 10px; font-size: 1.1em; font-weight: 600; cursor: pointer;">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    </div>
+
+    <!-- Modal for Scheduling -->
+    <div id="scheduleModal" class="modal">
+        <div class="modal-content">
+            <h3 style="margin-bottom: 20px; color: #667eea;">📅 Schedule Session</h3>
+            <form id="scheduleForm" method="POST">
+                <div class="form-group">
+                    <label>Select Date:</label>
+                    <input type="date" name="scheduled_date" id="scheduled_date" required>
+                </div>
+                <div class="form-group">
+                    <label>Start Time:</label>
+                    <input type="time" name="session_start" id="session_start" required>
+                </div>
+                <div class="form-group">
+                    <label>End Time:</label>
+                    <input type="time" name="session_end" id="session_end" required>
+                    <input type="hidden" name="topic_id" id="topic_id">
+                </div>
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <button type="submit" class="submit-btn">💾 Save Schedule</button>
+                    <button type="button" onclick="closeScheduleModal()"
+                        style="flex: 1; background: #e0e0e0; color: #333; border: none; padding: 16px; border-radius: 10px; font-size: 1.1em; font-weight: 600; cursor: pointer;">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tabName) {
+            // Hide all tab contents
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+
+            // Remove active class from all tabs
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+
+            // Show selected tab content
+            document.getElementById(tabName).classList.add('active');
+
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+        }
+
+        function toggleWilling(button) {
+            const topicId = button.getAttribute('data-topic-id');
+            const currentCount = button.getAttribute('data-count');
+
+            fetch(`/willing_to_join/${topicId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+                .then(response => {
+                    if (!response.ok) {
+                        return response.json().then(err => {
+                            throw err;
+                        });
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.error) {
+                        alert(data.error);
+                        return;
+                    }
+
+                    // Update button text
+                    if (data.action === 'added') {
+                        button.textContent = 'Willing ✓';
+                    } else {
+                        button.textContent = 'Willing to Join';
+                    }
+
+                    // Update count
+                    document.getElementById(`count-${topicId}`).textContent = `${data.count} interested`;
+
+                    // Reload page to show updated member list
+                    if (data.action === 'added') {
+                        setTimeout(() => window.location.reload(), 500);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    if (error.error) {
+                        alert(error.error);
+                    } else {
+                        alert('Failed to update willingness');
+                    }
+                });
+        }
+
+        function openScheduleModal(button) {
+            const topicId = button.getAttribute('data-topic-id');
+
+            const modal = document.getElementById('scheduleModal');
+            const form = document.getElementById('scheduleForm');
+            const dateInput = document.getElementById('scheduled_date');
+            const startTimeInput = document.getElementById('session_start');
+            const endTimeInput = document.getElementById('session_end');
+            const topicIdInput = document.getElementById('topic_id');
+
+            // Set form action
+            form.action = `/schedule_session/${topicId}`;
+            topicIdInput.value = topicId;
+
+            // Set to current date by default
+            const now = new Date();
+            const todayStr = now.toISOString().split('T')[0];
+            dateInput.value = todayStr;
+            dateInput.removeAttribute('min'); // Allow current and past dates
+
+            // Set default times
+            startTimeInput.value = '09:00';
+            endTimeInput.value = '10:00';
+
+            modal.style.display = 'flex';
+        }
+
+        function closeScheduleModal() {
+            document.getElementById('scheduleModal').style.display = 'none';
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function (event) {
+            const modal = document.getElementById('scheduleModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        function starRate(el) {
+            const container = el.parentElement;
+            const value = Number(el.getAttribute('data-value'));
+            [...container.querySelectorAll('.star')].forEach(st => {
+                st.classList.toggle('active', Number(st.getAttribute('data-value')) <= value);
+                st.textContent = Number(st.getAttribute('data-value')) <= value ? '★' : '☆';
+            });
+            container.setAttribute('data-selected', String(value));
+        }
+
+        function submitStarRating(buttonEl) {
+            const topicId = buttonEl.getAttribute('data-topic-id');
+            const stars = document.querySelector(`.stars[data-topic-id="${topicId}"]`);
+            const rating = Number(stars?.getAttribute('data-selected') || '0');
+            const feedbackEl = document.getElementById(`feedback-${topicId}`);
+            const feedback = feedbackEl ? feedbackEl.value : '';
+            const form = new FormData();
+            form.append('rating', String(rating));
+            form.append('feedback', feedback);
+            fetch(`/rate_topic/${topicId}`, { method: 'POST', body: form })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.error) { alert(data.error); return; }
+                    const avg = document.getElementById(`avg-${topicId}`);
+                    if (avg) { avg.textContent = `⭐ ${Number(data.avg).toFixed(1)} (${data.count})`; }
+                    if (feedbackEl) { feedbackEl.value = ''; }
+                })
+                .catch(err => { console.error(err); alert('Failed to submit rating'); });
+        }
+    </script>
+
+    <script>
+        // Leave Class function
+        function leaveClass(topicId) {
+            if (!confirm('Are you sure you want to leave this class?')) return;
+
+            fetch(`/leave_class/${topicId}`, {
+                method: 'POST'
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('Successfully left the class');
+                        window.location.reload();
+                    } else {
+                        alert(data.error || 'Failed to leave class');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Failed to leave class');
+                });
+        }
+
+        // Calendar Event functions
+        function openEventModal() {
+            document.getElementById('eventModal').style.display = 'flex';
+            const now = new Date();
+            document.getElementById('event_date').value = now.toISOString().slice(0, 16);
+        }
+
+        function closeEventModal() {
+            document.getElementById('eventModal').style.display = 'none';
+            document.getElementById('eventForm').reset();
+        }
+
+        function createEvent(e) {
+            e.preventDefault();
+            const formData = new FormData(document.getElementById('eventForm'));
+
+            fetch('/create_event', {
+                method: 'POST',
+                body: formData
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('Event created successfully!');
+                        closeEventModal();
+                        window.location.reload();
+                    } else {
+                        alert(data.error || 'Failed to create event');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Failed to create event');
+                });
+
+            return false;
+        }
+
+        function deleteEvent(eventId) {
+            if (!confirm('Are you sure you want to delete this event?')) return;
+
+            fetch(`/delete_event/${eventId}`, {
+                method: 'POST'
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('Event deleted successfully');
+                        window.location.reload();
+                    } else {
+                        alert(data.error || 'Failed to delete event');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Failed to delete event');
+                });
+        }
+
+        // Join video session
+        function joinSession(topicId) {
+            window.location.href = `/session/${topicId}`;
+        }
+    </script>
+
+    <script>
+        // Search functionality for topics
+        function searchTopics() {
+            const searchInput = document.getElementById('topicSearchInput');
+            const searchTerm = searchInput.value.toLowerCase().trim();
+            const topicCards = document.querySelectorAll('[data-searchable]');
+            const noResultsDiv = document.getElementById('noSearchResults');
+            const searchResults = document.getElementById('searchResults');
+
+            let visibleCount = 0;
+
+            topicCards.forEach(card => {
+                const title = card.dataset.title || '';
+                const description = card.dataset.description || '';
+                const author = card.dataset.author || '';
+                const category = card.dataset.category || '';
+
+                // Check if search term matches any field
+                const matches = title.includes(searchTerm) ||
+                    description.includes(searchTerm) ||
+                    author.includes(searchTerm) ||
+                    category.includes(searchTerm);
+
+                if (matches || searchTerm === '') {
+                    card.style.display = '';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            // Show/hide no results message
+            if (visibleCount === 0 && searchTerm !== '') {
+                noResultsDiv.style.display = 'block';
+                searchResults.textContent = 'No topics found';
+            } else {
+                noResultsDiv.style.display = 'none';
+                if (searchTerm !== '') {
+                    searchResults.textContent = `Found ${visibleCount} topic${visibleCount !== 1 ? 's' : ''}`;
+                } else {
+                    searchResults.textContent = '';
+                }
+            }
+        }
+    </script>
+</body>
+
+</html>
+```

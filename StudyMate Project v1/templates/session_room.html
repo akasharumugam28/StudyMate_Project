@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ topic.title }} - StudyMate Session</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/session.css') }}">
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+</head>
+
+<body class="session-room">
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div>
+            <div class="loading-spinner"></div>
+            <p style="margin-top: 20px; font-size: 1.1em;">Connecting to session...</p>
+        </div>
+    </div>
+
+    <div class="session-container">
+        <!-- Header -->
+        <div class="session-header">
+            <div class="session-info">
+                <h2>📚 {{ topic.title }}</h2>
+                <div class="session-meta">
+                    Instructor: {{ topic.instructor }} | Duration: {{ topic.duration }}
+                </div>
+            </div>
+            <div class="header-actions">
+                <div class="session-timer" id="sessionTimer">00:00</div>
+                <div class="participant-count" id="participantCount">👥 1</div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="session-main">
+            <!-- Video Area -->
+            <div class="video-area">
+                <!-- Remote Videos Grid -->
+                <div id="videoGrid"></div>
+
+                <!-- Local Video -->
+                <div id="localVideoContainer">
+                    <video id="localVideo" autoplay playsinline muted></video>
+                    <div class="video-label">You</div>
+                </div>
+            </div>
+
+            <!-- Chat Sidebar -->
+            <div class="chat-sidebar" id="chatSidebar">
+                <div class="chat-header">
+                    <h3>💬 Chat</h3>
+                    <button class="close-chat" onclick="toggleChat()">×</button>
+                </div>
+                <div class="chat-messages" id="chatMessages"></div>
+                <div class="chat-input-area">
+                    <div class="chat-input-container">
+                        <input type="text" id="chatInput" placeholder="Type a message..."
+                            onkeypress="handleChatKeyPress(event)">
+                        <button id="sendChatBtn" onclick="sendChatMessage()">Send</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Control Bar -->
+        <div class="control-bar">
+            <button class="control-btn active" id="micBtn" onclick="toggleMic()" title="Microphone">
+                🎤
+            </button>
+            <button class="control-btn active" id="cameraBtn" onclick="toggleCamera()" title="Camera">
+                📹
+            </button>
+            <button class="control-btn" id="shareScreenBtn" onclick="toggleScreenShare()" title="Share Screen">
+                🖥️
+            </button>
+            <button class="control-btn" id="chatBtn" onclick="toggleChat()" title="Chat">
+                💬
+            </button>
+            <button class="control-btn" id="whiteboardBtn" onclick="toggleWhiteboard()" title="Whiteboard">
+                📝
+            </button>
+            <button class="control-btn danger" onclick="leaveSession()" title="Leave Session">
+                📞
+            </button>
+        </div>
+    </div>
+
+    <!-- Whiteboard Overlay -->
+    <div class="whiteboard-overlay" id="whiteboardOverlay">
+        <div class="whiteboard-header">
+            <div class="whiteboard-tools">
+                <button class="tool-btn active" onclick="selectTool('pen')">✏️ Pen</button>
+                <button class="tool-btn" onclick="selectTool('eraser')">🧹 Eraser</button>
+                <input type="color" id="colorPicker" class="color-picker" value="#000000"
+                    onchange="changeColor(this.value)">
+                <input type="range" id="lineWidth" min="1" max="20" value="2" onchange="changeLineWidth(this.value)">
+                <button class="tool-btn" onclick="clearWhiteboard()">🗑️ Clear</button>
+                <button class="tool-btn" onclick="downloadWhiteboard()">💾 Save</button>
+            </div>
+            <button class="tool-btn" onclick="toggleWhiteboard()">Close</button>
+        </div>
+        <div class="whiteboard-canvas-container">
+            <canvas id="whiteboardCanvas" width="1200" height="700"></canvas>
+        </div>
+    </div>
+
+    <!-- Load JavaScript files -->
+    <script src="{{ url_for('static', filename='js/webrtc-client.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/chat-client.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/whiteboard.js') }}"></script>
+
+    <script>
+        // Session data from server
+        const ROOM_ID = '{{ room_id }}';
+        const SESSION_ID = {{ session_id }};
+        const USER_ID = {{ user.id }};
+        const USERNAME = '{{ user.name }}';
+
+        // Initialize clients
+        let webrtcClient;
+        let chatClient;
+        let whiteboard;
+        let sessionStartTime = new Date();
+        let isScreenSharing = false;
+
+        // Initialize session on page load
+        window.addEventListener('DOMContentLoaded', async () => {
+            try {
+                // Initialize WebRTC client
+                webrtcClient = new WebRTCClient(ROOM_ID, USER_ID, USERNAME);
+                const success = await webrtcClient.initialize();
+
+                if (!success) {
+                    alert('Failed to initialize video session');
+                    return;
+                }
+
+                // Initialize chat client
+                chatClient = new ChatClient(webrtcClient.socket, ROOM_ID, SESSION_ID, USER_ID, USERNAME);
+
+                // Initialize whiteboard
+                const canvas = document.getElementById('whiteboardCanvas');
+                whiteboard = new Whiteboard(canvas, webrtcClient.socket, ROOM_ID);
+
+                // Start session timer
+                startSessionTimer();
+
+                // Hide loading overlay
+                document.getElementById('loadingOverlay').style.display = 'none';
+
+            } catch (error) {
+                console.error('Error initializing session:', error);
+                alert('Error starting session: ' + error.message);
+            }
+        });
+
+        // Session timer
+        function startSessionTimer() {
+            setInterval(() => {
+                const now = new Date();
+                const diff = now - sessionStartTime;
+                const minutes = Math.floor(diff / 60000);
+                const seconds = Math.floor((diff % 60000) / 1000);
+                document.getElementById('sessionTimer').textContent =
+                    `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        // Toggle microphone
+        function toggleMic() {
+            const enabled = webrtcClient.toggleMicrophone();
+            const btn = document.getElementById('micBtn');
+            btn.classList.toggle('active', enabled);
+            btn.textContent = enabled ? '🎤' : '🔇';
+        }
+
+        // Toggle camera
+        function toggleCamera() {
+            const enabled = webrtcClient.toggleCamera();
+            const btn = document.getElementById('cameraBtn');
+            btn.classList.toggle('active', enabled);
+            btn.textContent = enabled ? '📹' : '📷';
+        }
+
+        // Toggle screen share
+        async function toggleScreenShare() {
+            if (!isScreenSharing) {
+                const success = await webrtcClient.startScreenShare();
+                if (success) {
+                    isScreenSharing = true;
+                    document.getElementById('shareScreenBtn').classList.add('active');
+                }
+            } else {
+                await webrtcClient.stopScreenShare();
+                isScreenSharing = false;
+                document.getElementById('shareScreenBtn').classList.remove('active');
+            }
+        }
+
+        // Toggle chat
+        function toggleChat() {
+            const sidebar = document.getElementById('chatSidebar');
+            sidebar.classList.toggle('hidden');
+            const btn = document.getElementById('chatBtn');
+            btn.classList.toggle('active');
+        }
+
+        // Send chat message
+        function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+
+            if (message) {
+                chatClient.sendMessage(message);
+                input.value = '';
+            }
+        }
+
+        // Handle Enter key in chat
+        function handleChatKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendChatMessage();
+            }
+        }
+
+        // Toggle whiteboard
+        function toggleWhiteboard() {
+            const overlay = document.getElementById('whiteboardOverlay');
+            overlay.classList.toggle('active');
+            const btn = document.getElementById('whiteboardBtn');
+            btn.classList.toggle('active');
+        }
+
+        // Whiteboard tool selection
+        function selectTool(tool) {
+            whiteboard.setTool(tool);
+            document.querySelectorAll('.tool-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        // Change whiteboard color
+        function changeColor(color) {
+            whiteboard.setColor(color);
+        }
+
+        // Change line width
+        function changeLineWidth(width) {
+            whiteboard.setLineWidth(parseInt(width));
+        }
+
+        // Clear whiteboard
+        function clearWhiteboard() {
+            if (confirm('Clear the entire whiteboard?')) {
+                whiteboard.clear();
+            }
+        }
+
+        // Download whiteboard
+        function downloadWhiteboard() {
+            whiteboard.download();
+        }
+
+        // Leave session
+        function leaveSession() {
+            if (confirm('Are you sure you want to leave the session?')) {
+                webrtcClient.leaveSession();
+                window.location.href = '{{ url_for("home") }}';
+            }
+        }
+
+        // Handle page unload
+        window.addEventListener('beforeunload', (e) => {
+            e.preventDefault();
+            e.returnValue = '';
+            webrtcClient.leaveSession();
+        });
+    </script>
+</body>
+
+</html>
