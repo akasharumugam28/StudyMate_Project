@@ -1,1 +1,1 @@
-web: cd "StudyMate Project v1" && gunicorn main:app
+web: gunicorn main:app --chdir "StudyMate Project v1"
